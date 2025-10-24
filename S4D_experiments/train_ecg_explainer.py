@@ -12,9 +12,9 @@ import os
 # ===================================================================
 # >> CONFIGURACIÓN DE RUTAS (COMPLETA ESTAS LÍNEAS) <<
 # ===================================================================
-PATH_A_TU_PROYECTO_S4D_ECG = '../../S4D-ECG' 
-PATH_A_TU_MODELO_S4D_ENTRENADO = '../../S4D-ECG/s4_results/S4D/model.pt'
-PATH_A_TUS_EMBEDDINGS = '../../S4D-ECG/s4_results/embeddings/ecg_embeddings_testset.pt'
+PATH_A_TU_PROYECTO_S4D_ECG = '../../kardia_s4d' 
+PATH_A_TU_MODELO_S4D_ENTRENADO = '../../kardia_s4d/checkpoint/s4d_15leads/ckpt_best.pth'
+PATH_A_TUS_EMBEDDINGS = '../../kardia_s4d/embeddings/embeddings_final.pth'
 # ===================================================================
 
 # Añadimos las rutas necesarias para importar tus clases y las de TimeX++
@@ -38,7 +38,8 @@ warnings.filterwarnings("ignore", category=UserWarning)
 # >> TU CLASE S4Model (COPIADA AQUÍ PARA SER AUTOCONTENIDO) <<
 # -----------------------------------------------------------------------------
 class S4Model(nn.Module):
-    def __init__(self, d_input, d_output=10, d_model=128, n_layers=4, dropout=0.2, prenorm=False, lr=0.001):
+    #def __init__(self, d_input, d_output=10, d_model=128, n_layers=4, dropout=0.2, prenorm=False, lr=0.001):
+    def __init__(self, d_input, d_output=10, d_model=256, n_layers=4, dropout=0.2, prenorm=False, lr=0.001):
         super().__init__()
         self.prenorm = prenorm
         self.encoder = nn.Linear(d_input, d_model)
@@ -312,12 +313,23 @@ if __name__ == '__main__':
 
     # --- Construcción de Modelos ---
     print(f"==> Cargando tu modelo S4D-ECG...")
-    s4_model_trained = S4Model(d_input=d_inp, d_output=n_classes, d_model=128, n_layers=4)
-    s4_model_trained.load_state_dict(torch.load(PATH_A_TU_MODELO_S4D_ENTRENADO, map_location=device))
+    s4_model_trained = S4Model(d_input=d_inp, d_output=n_classes, d_model=256, n_layers=4)
+    
+    #----------------------------------------###########################----------------------------------------#
+    #----------------------------------------###########################----------------------------------------#
+    #----------------------------------------###########################----------------------------------------#
+    #cammibio por archivo .ph a .pth
+    #s4_model_trained.load_state_dict(torch.load(PATH_A_TU_MODELO_S4D_ENTRENADO, map_location=device))
+        
+    
+    checkpoint = torch.load(PATH_A_TU_MODELO_S4D_ENTRENADO, map_location=device)
+    s4_model_trained.load_state_dict(checkpoint['model'])
+        
+    
     s4_model_trained.to(device)
     
     print("==> Construyendo el nuevo modelo explicador...")
-    explainer = S4D_Explainer(s4_model=s4_model_trained, d_model=128, max_len=max_len, d_inp=d_inp)
+    explainer = S4D_Explainer(s4_model=s4_model_trained, d_model=256, max_len=max_len, d_inp=d_inp)
     explainer.to(device)
     
     # --- Entrenamiento del Explicador ---
