@@ -7,3 +7,4 @@ txai.egg-info
 *.out
 experiments/*/models/
 !experiments/freqshape/models
+S4D_experiments/visualizations/resultados/
